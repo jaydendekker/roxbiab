@@ -1,0 +1,10 @@
+---
+// Opvallende markering voor gegevens die nog ontbreken.
+// Verdwijnt vanzelf zodra het veld in src/data/salon.ts is ingevuld.
+interface Props {
+  wat: string;
+}
+const { wat } = Astro.props;
+---
+
+<mark class="invullen">[INVULLEN: {wat}]</mark>

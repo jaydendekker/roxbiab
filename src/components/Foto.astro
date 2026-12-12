@@ -1,0 +1,66 @@
+---
+// Toont een foto uit src/assets/fotos, geoptimaliseerd (AVIF + WebP, meerdere maten).
+// Bestaat het bestand nog niet, dan komt er een neutraal vlak in dezelfde verhouding.
+import { Picture } from 'astro:assets';
+import { vindFoto } from '../lib/fotos';
+
+interface Props {
+  bestand: string;
+  alt: string;
+  /** Foto die getoond wordt zolang "bestand" nog niet in de map staat. */
+  reserve?: string;
+  /** Alt-tekst die bij de reservefoto hoort. */
+  reserveAlt?: string;
+  /** Verhouding breedte / hoogte, bijvoorbeeld "4 / 5" (staand) of "3 / 2" (liggend). */
+  verhouding?: string;
+  /** Hoe breed de foto in beeld is, voor de browser (sizes-attribuut). */
+  sizes?: string;
+  /** true = meteen laden (alleen voor de eerste grote foto bovenaan). */
+  direct?: boolean;
+  class?: string;
+}
+
+const {
+  bestand,
+  alt: eigenAlt,
+  reserve,
+  reserveAlt,
+  verhouding = '4 / 5',
+  sizes = '(min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw',
+  direct = false,
+  class: klasse = '',
+} = Astro.props;
+
+// Eerst de echte foto. Bestaat die nog niet, dan de reservefoto (met zijn eigen alt-tekst).
+const echt = vindFoto(bestand);
+const foto = echt ?? (reserve ? vindFoto(reserve) : undefined);
+const alt = echt || !reserve ? eigenAlt : (reserveAlt ?? eigenAlt);
+const breedtes = foto ? [360, 540, 720, 960, 1280].filter((b) => b <= foto.width) : [];
+---
+
+<div class:list={['overflow-hidden bg-zand', klasse]} style={`aspect-ratio: ${verhouding}`}>
+  {
+    foto ? (
+      <Picture
+        src={foto}
+        alt={alt}
+        formats={['avif', 'webp']}
+        widths={breedtes}
+        sizes={sizes}
+        loading={direct ? 'eager' : 'lazy'}
+        decoding={direct ? 'sync' : 'async'}
+        fetchpriority={direct ? 'high' : 'auto'}
+        class="h-full w-full object-cover"
+        pictureAttributes={{ class: 'block h-full w-full' }}
+      />
+    ) : (
+      <div class="foto-leeg" role="img" aria-label={`Foto volgt: ${alt}`}>
+        <span>
+          Foto volgt
+          <br />
+          {bestand}
+        </span>
+      </div>
+    )
+  }
+</div>

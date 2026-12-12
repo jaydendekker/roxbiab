@@ -1,0 +1,20 @@
+---
+import { salon } from '../data/salon';
+import { tijden } from '../lib/opmaak';
+---
+
+<table class="w-full max-w-sm border-collapse">
+  <caption class="sr-only">Openingstijden van {salon.naam}</caption>
+  <tbody>
+    {
+      salon.openingstijden.map((d) => (
+        <tr class="border-b border-zand-diep last:border-0">
+          <th scope="row" class="py-2.5 pr-6 text-left font-normal">
+            {d.dag}
+          </th>
+          <td class:list={['py-2.5 text-right tabular-nums', !d.open && 'text-taupe']}>{tijden(d.open, d.dicht)}</td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>

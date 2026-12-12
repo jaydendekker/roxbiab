@@ -1,0 +1,119 @@
+---
+import Basis from '../layouts/Basis.astro';
+import Invullen from '../components/Invullen.astro';
+import { salon } from '../data/salon';
+import { mailLink } from '../lib/opmaak';
+
+// Pas deze datum aan als je de tekst wijzigt.
+const bijgewerkt = '25 november 2026';
+---
+
+<Basis
+  titel="Privacyverklaring | Roxbiab"
+  omschrijving="Lees hoe Roxbiab in Haarlem omgaat met je gegevens. De website gebruikt geen trackingcookies en geen statistieken."
+  kruimels={[{ naam: 'Privacyverklaring', pad: '/privacy/' }]}
+>
+  <section class="wrap smal pt-8 pb-20 lg:pb-28" style="margin-inline: auto">
+    <p class="bovenkop">Privacy</p>
+    <h1 class="mt-5">Privacyverklaring</h1>
+    <p class="intro mt-6">
+      {salon.naam} gaat zorgvuldig om met je gegevens. Hier lees je kort welke gegevens dat zijn, waarom ze nodig zijn
+      en wat je rechten zijn.
+    </p>
+
+    <div class="tekst mt-10">
+      <h2>Wie is verantwoordelijk?</h2>
+      <p>
+        {salon.naam}{salon.eigenaresse ? `, ${salon.eigenaresse}` : ''}<br />
+        {salon.adres.straat}, {`${salon.adres.postcode} ${salon.adres.plaats}`}<br />
+        E-mail: <a href={mailLink}>{salon.email}</a><br />
+        KvK: {salon.kvk || <Invullen wat="KvK-nummer" />}
+      </p>
+
+      <h2>Deze website volgt je niet</h2>
+      <ul>
+        <li>De website plaatst geen trackingcookies.</li>
+        <li>Er zijn geen statistieken, advertenties of pixels van sociale media.</li>
+        <li>De lettertypen staan op de eigen server en komen niet van een andere partij.</li>
+      </ul>
+
+      <h2>Welke gegevens gebruik ik, en waarvoor?</h2>
+
+      <h3>Als je een afspraak maakt</h3>
+      <p>
+        Boeken gaat via Salonized, het boekingssysteem van de studio. Je vult daar je gegevens in, zoals je naam en
+        hoe je bereikbaar bent, en je kiest een behandeling en een tijd. Die gegevens zijn nodig om je afspraak in te
+        plannen en contact met je op te nemen over je afspraak.
+      </p>
+
+      <h3>Als je belt, mailt of een WhatsApp stuurt</h3>
+      <p>
+        Dan gebruik ik de gegevens die je zelf stuurt, alleen om je vraag te beantwoorden of je afspraak te regelen.
+      </p>
+
+      <h3>Als je iets over je gezondheid doorgeeft</h3>
+      <p>
+        Geef je een allergie, gevoeligheid of ontsteking door? Dan gebruik ik dat alleen om je behandeling veilig te
+        doen. Je bepaalt zelf of je dit deelt.
+      </p>
+
+      <h3>Voor de administratie</h3>
+      <p>
+        Gegevens over betalingen bewaar ik zeven jaar. Dat is verplicht voor de Belastingdienst.
+      </p>
+
+      <h2>Diensten van anderen op deze website</h2>
+      <ul>
+        <li>
+          <strong>Salonized.</strong> Het boekingsformulier op de pagina Afspraak maken en de reviews op de
+          homepage en de pagina Reviews worden geladen vanaf Salonized. Je browser maakt daarvoor verbinding met Salonized. Daarbij worden
+          technische gegevens verstuurd, zoals je IP-adres.
+        </li>
+        <li>
+          <strong>OpenStreetMap.</strong> De kaart op de contactpagina wordt pas geladen als je zelf op de knop klikt.
+          Pas dan maakt je browser verbinding met OpenStreetMap.
+        </li>
+        <li>
+          <strong>Links naar Instagram, WhatsApp en Google Maps.</strong> Dit zijn gewone links. Er gaat pas iets naar
+          die diensten als je erop klikt.
+        </li>
+        <li>
+          <strong>Hosting.</strong> De website staat bij {salon.hosting || <Invullen wat="naam van de hostingpartij" />}.
+          Zoals elke webserver houdt die kort technische gegevens bij, zoals IP-adressen, om de site veilig te houden.
+        </li>
+      </ul>
+
+      <h2>Met wie deel ik je gegevens?</h2>
+      <p>
+        Alleen met partijen die nodig zijn om de studio te laten draaien: Salonized voor de afspraken en de
+        hostingpartij voor de website. Je gegevens worden nooit verkocht.
+      </p>
+
+      <h2>Hoe lang bewaar ik je gegevens?</h2>
+      <p>
+        {salon.bewaartermijn || <Invullen wat="hoe lang bewaar je klantgegevens?" />}
+        Wil je dat ik je gegevens verwijder? Stuur een e-mail naar <a href={mailLink}>{salon.email}</a>. Gegevens
+        voor de administratie bewaar ik zeven jaar.
+      </p>
+
+      <h2>Je rechten</h2>
+      <p>Je mag altijd:</p>
+      <ul>
+        <li>vragen welke gegevens ik van je heb;</li>
+        <li>je gegevens laten aanpassen of verwijderen;</li>
+        <li>bezwaar maken tegen het gebruik van je gegevens;</li>
+        <li>je gegevens opvragen om ze mee te nemen.</li>
+      </ul>
+      <p>
+        Stuur daarvoor een e-mail naar <a href={mailLink}>{salon.email}</a>. Je krijgt binnen een maand antwoord.
+      </p>
+      <p>
+        Ben je het niet eens met hoe ik met je gegevens omga? Laat het me weten. Je kunt ook een klacht indienen bij
+        de <a href="https://www.autoriteitpersoonsgegevens.nl" rel="noopener">Autoriteit Persoonsgegevens</a>.
+      </p>
+
+      <h2>Wijzigingen</h2>
+      <p>Deze verklaring kan worden aangepast. Laatst bijgewerkt op {bijgewerkt}.</p>
+    </div>
+  </section>
+</Basis>

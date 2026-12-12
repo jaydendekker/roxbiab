@@ -1,0 +1,63 @@
+---
+import Basis from '../../layouts/Basis.astro';
+import Prijslijst from '../../components/Prijslijst.astro';
+import { salon, behandelingen } from '../../data/salon';
+import { AFSPRAAK } from '../../lib/opmaak';
+
+---
+
+<Basis
+  titel="Behandelingen en prijzen | Nagelsalon Haarlem | Roxbiab"
+  omschrijving="Alle behandelingen en prijzen van nagelsalon Roxbiab in Haarlem: BIAB, gellak en manicure. Met de duur per behandeling. Boek direct online."
+  kruimels={[{ naam: 'Behandelingen', pad: '/behandelingen/' }]}
+>
+  <section class="wrap pt-8 pb-14 lg:pb-20">
+    <div class="max-w-3xl">
+      <p class="bovenkop">Nagelsalon in Haarlem</p>
+      <h1 class="mt-5">Behandelingen en prijzen</h1>
+      <p class="intro mt-6">
+        Hier zie je alle behandelingen van {salon.naam}, met de prijs, de duur en wat erbij hoort.
+      </p>
+    </div>
+    <ul class="mt-8 flex flex-wrap gap-3" aria-label="Ga naar een groep">
+      {
+        behandelingen.map((g) => (
+          <li>
+            <a class="knop knop-licht" href={`#${g.slug}`}>
+              {g.naam}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  {
+    behandelingen.map((g, i) => (
+      <section id={g.slug} class:list={['sectie', i % 2 === 0 && 'bg-zand']} aria-labelledby={`kop-${g.slug}`}>
+        <div class="wrap grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+          <div>
+            <h2 id={`kop-${g.slug}`}>{g.naam}</h2>
+            <p class="mt-4 text-taupe">{g.kort}</p>
+            <p class="mt-5">
+              <a class="link inline-flex min-h-11 items-center" href={`/behandelingen/${g.slug}/`}>
+                Alles over {g.naam}
+              </a>
+            </p>
+          </div>
+          <Prijslijst items={g.items} metUitleg uitlegNietOpTelefoon />
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="sectie bg-blush-licht max-lg:hidden">
+    <div class="wrap smal text-center">
+      <h2>Weet je al wat je wilt?</h2>
+      <p class="intro mt-4">Kies online je behandeling en een tijd die je past.</p>
+      <p class="mt-8">
+        <a class="knop knop-donker" href={AFSPRAAK}>Afspraak maken</a>
+      </p>
+    </div>
+  </section>
+</Basis>

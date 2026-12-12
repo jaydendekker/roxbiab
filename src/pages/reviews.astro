@@ -1,0 +1,29 @@
+---
+// De beoordelingen van Salonized, op een eigen pagina.
+import Basis from '../layouts/Basis.astro';
+import Reviews from '../components/Reviews.astro';
+import { salon } from '../data/salon';
+import { AFSPRAAK } from '../lib/opmaak';
+---
+
+<Basis
+  titel="Reviews | Nagelstudio Roxbiab Haarlem"
+  omschrijving="Lees wat klanten zeggen over Roxbiab, nagelstudio in Haarlem voor BIAB en gellak. De reviews komen rechtstreeks van Salonized."
+  kruimels={[{ naam: 'Reviews', pad: '/reviews/' }]}
+>
+  <section class="wrap pt-8 pb-8">
+    <div class="max-w-3xl">
+      <h1 class="mt-5">Reviews</h1>
+      <p class="intro mt-5">
+        Deze reviews komen rechtstreeks van Salonized, het boekingssysteem van {salon.naam}.
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap pb-20 lg:pb-28" aria-label="Reviews van klanten">
+    <Reviews volledig />
+    <p class="mt-6 text-center max-lg:hidden">
+      <a class="knop knop-donker" href={AFSPRAAK}>Afspraak maken</a>
+    </p>
+  </section>
+</Basis>

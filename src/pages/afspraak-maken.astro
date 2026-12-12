@@ -1,0 +1,79 @@
+---
+import Basis from '../layouts/Basis.astro';
+import Contactknoppen from '../components/Contactknoppen.astro';
+import { salon } from '../data/salon';
+
+const v = salon.voorwaarden;
+---
+
+<Basis
+  titel="Afspraak maken | BIAB Haarlem | Roxbiab"
+  omschrijving="Maak online een afspraak bij Roxbiab in Haarlem voor BIAB, gellak of manicure. Kies je behandeling en een tijd die je past."
+  kruimels={[{ naam: 'Afspraak maken', pad: '/afspraak-maken/' }]}
+  zonderVasteKnop
+>
+  <section class="wrap pt-8 pb-10">
+    <div class="max-w-3xl">
+      <p class="bovenkop">Online boeken</p>
+      <h1 class="mt-5">Afspraak maken</h1>
+      <p class="intro mt-6">
+        Kies hieronder je behandeling en een tijd die je past.
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap pb-16" aria-label="Boek je afspraak">
+    <!-- .boekvak reserveert de hoogte van de widget (700 px), zodat de pagina niet verspringt als hij laadt. -->
+    <div class="boekvak mx-auto max-w-[32rem]">
+      <!--
+        Code van Salonized. Alleen data-color is aangepast: van #f9dcd9 naar #5b382c.
+        Met #f9dcd9 staat er witte tekst op lichtroze knoppen (contrast 1,3:1, onleesbaar).
+        #5b382c is het donkere accent van de site (contrast met wit 10:1).
+        Terugzetten? Vervang #5b382c hieronder door #f9dcd9.
+      -->
+      <div class="salonized-booking" data-company="qg7hixbLULACYtgFFHjM7aUW" data-color="#5b382c" data-language="nl" data-height="700" data-inline="true" data-outline="shadow"></div><script is:inline src="https://static-widget.salonized.com/loader.js"></script>
+    </div>
+
+    <div class="mx-auto mt-12 max-w-2xl text-center">
+      <h2 class="text-[clamp(1.75rem,5vw,2.25rem)]">Lukt het boeken niet?</h2>
+      <p class="mt-4">
+        <a class="link" href={salon.boekingspagina} rel="noopener">Open de boekingspagina van {salon.naam} op Salonized</a>,
+        of neem even contact op.
+      </p>
+      <div class="mt-7 flex justify-center">
+        <Contactknoppen />
+      </div>
+    </div>
+  </section>
+
+  <section class="sectie bg-zand" aria-labelledby="kop-annuleren">
+    <div class="wrap grid gap-12 lg:grid-cols-2 lg:gap-20">
+      <div>
+        <h2 id="kop-annuleren">Annuleren of verzetten</h2>
+        <div class="tekst mt-6">
+          <p>
+            Kun je toch niet? Dat kan gebeuren. Tot {v.kosteloosAnnulerenTotUur} uur voor je afspraak annuleer of
+            verzet je kosteloos.
+          </p>
+          <p>
+            Zeg je later af, dan kan {v.teLaatAnnulerenProcent}% van de behandeling in rekening worden gebracht. Kom
+            je niet opdagen zonder bericht, dan is dat {v.nietGekomenProcent}%.
+          </p>
+          <p>Elke afspraak is speciaal voor jou gereserveerd. Dank voor je begrip.</p>
+          <p><a href="/voorwaarden/">Lees de algemene voorwaarden</a>.</p>
+        </div>
+      </div>
+      <div>
+        <h2>Welke behandeling kies je?</h2>
+        <ul class="tekst mt-6 list-disc pl-5">
+          <li>BIAB: je oude BIAB verwijderen hoort erbij. Kies deze ook als je nog geen BIAB hebt.</li>
+          <li>Gellak aanbrengen is voor nagels zonder product. Zit er nog gellak op? Kies dan Gellak + verwijderen oude product.</li>
+          <li>Nailart kan bij BIAB. Stuur vooraf gerust een foto.</li>
+          <li>Prijs en duur zie je bij elke behandeling. <a href="/behandelingen/">Bekijk alle prijzen</a>.</li>
+          <li>Kom je ongeveer {v.teLaatMinuten} minuten te laat? Laat het even weten.</li>
+          <li>Meer weten? Lees de <a href="/veelgestelde-vragen/">veelgestelde vragen</a>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</Basis>

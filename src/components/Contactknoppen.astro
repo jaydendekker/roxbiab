@@ -1,0 +1,28 @@
+---
+// Bel-, WhatsApp- en mailknop.
+import { salon } from '../data/salon';
+import { belLink, whatsappLink, mailLink } from '../lib/opmaak';
+
+interface Props {
+  mail?: boolean;
+}
+const { mail = false } = Astro.props;
+---
+
+<div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+  <a class="knop knop-licht" href={belLink}>Bel {salon.telefoon.weergave}</a>
+  {
+    whatsappLink && (
+      <a class="knop knop-licht" href={whatsappLink} rel="noopener">
+        Stuur een WhatsApp
+      </a>
+    )
+  }
+  {
+    mail && (
+      <a class="knop knop-licht" href={mailLink}>
+        Stuur een e-mail
+      </a>
+    )
+  }
+</div>

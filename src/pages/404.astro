@@ -1,0 +1,17 @@
+---
+import Basis from '../layouts/Basis.astro';
+import { AFSPRAAK } from '../lib/opmaak';
+---
+
+<Basis titel="Pagina niet gevonden | Roxbiab" omschrijving="Deze pagina bestaat niet (meer). Ga terug naar de homepage van Roxbiab of maak direct een afspraak." nietIndexeren>
+  <section class="wrap sectie max-w-3xl">
+    <p class="bovenkop">Foutcode 404</p>
+    <h1 class="mt-5">Deze pagina bestaat niet</h1>
+    <p class="intro mt-6">De link klopt niet, of de pagina is verplaatst. Via de knoppen hieronder kom je weer verder.</p>
+    <div class="mt-9 flex flex-col gap-3 sm:flex-row">
+      <a class="knop knop-donker" href="/">Naar de homepage</a>
+      <a class="knop knop-licht" href="/behandelingen/">Behandelingen en prijzen</a>
+      <a class="knop knop-licht max-lg:hidden" href={AFSPRAAK}>Afspraak maken</a>
+    </div>
+  </section>
+</Basis>

@@ -1,0 +1,39 @@
+---
+// Prijslijst van één groep behandelingen: naam, duur, prijs en een boeklink.
+import { prijs, duur, AFSPRAAK } from '../lib/opmaak';
+
+interface Props {
+  items: { naam: string; prijs: number; minuten: number; uitleg?: string; vanaf?: boolean }[];
+  /** true = ook tonen wat er bij de behandeling hoort. */
+  metUitleg?: boolean;
+  /** true = de uitleg op een telefoon weglaten, zodat de lijst daar kort blijft. */
+  uitlegNietOpTelefoon?: boolean;
+}
+const { items, metUitleg = false, uitlegNietOpTelefoon = false } = Astro.props;
+---
+
+<ul class="border-t border-zand-diep">
+  {
+    items.map((item) => (
+      <li class="border-b border-zand-diep py-4 md:py-5">
+        <p class="font-kop flex items-baseline justify-between gap-6 text-[1.3125rem] leading-snug">
+          <span>{item.naam}</span>
+          <span class="shrink-0 tabular-nums">
+            {item.vanaf && <span class="font-tekst text-[1.125rem] font-normal text-taupe">vanaf </span>}
+            {prijs(item.prijs)}
+          </span>
+        </p>
+        {metUitleg && item.uitleg && (
+          <p class:list={['mt-2 max-w-prose text-taupe', uitlegNietOpTelefoon && 'max-md:hidden']}>{item.uitleg}</p>
+        )}
+        <p class="mt-1 flex flex-wrap items-center justify-between gap-x-6">
+          <span class="text-taupe">{duur(item.minuten)}</span>
+          <a class="link link-los" href={AFSPRAAK} aria-label={`Boek deze behandeling: ${item.naam}`}>
+            <span class="sm:hidden">Boek</span>
+            <span class="max-sm:hidden">Boek deze behandeling</span>
+          </a>
+        </p>
+      </li>
+    ))
+  }
+</ul>

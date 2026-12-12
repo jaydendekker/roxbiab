@@ -1,0 +1,120 @@
+---
+// Beoordelingen van Salonized. Dit zijn echte beoordelingen die Salonized zelf
+// toont; op de site staan geen zelfgeschreven reviews.
+//
+// De code van Salonized is:
+//   <script src="https://cdn.salonized.com/widget.js" data-name="salonized"
+//           data-microsite-url="https://roxbiab.salonized.com"></script>
+//   <div class="salonized-reviews"></div>
+//
+// Het script wordt pas geladen als de bezoeker in de buurt van deze sectie
+// komt. Alle data-attributen blijven gelijk. Omdat widget.js normaal start
+// bij het laden van de pagina, starten we het daarna zelf met Salonized.init().
+import { salon } from '../data/salon';
+
+interface Props {
+  /** true = de hele lijst tonen (op de eigen Reviews-pagina), zonder knop "Toon meer". */
+  volledig?: boolean;
+}
+const { volledig = false } = Astro.props;
+---
+
+<div id="reviews-houder" class:list={['reviews-houder mx-auto max-w-[700px]', volledig && 'open']}>
+  <div class="salonized-reviews"></div>
+</div>
+<p class="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+  {
+    !volledig && (
+      <button type="button" id="reviews-meer" class="knop knop-licht" aria-expanded="false" aria-controls="reviews-houder" hidden>
+        Toon meer reviews
+      </button>
+    )
+  }
+  {
+    volledig ? (
+      <a class="link inline-flex min-h-12 items-center" href={salon.beoordelingen} rel="noopener">
+        Bekijk de reviews op Salonized
+      </a>
+    ) : (
+      <a class="link inline-flex min-h-12 items-center" href="/reviews/">
+        Bekijk alle reviews
+      </a>
+    )
+  }
+</p>
+
+<style>
+  /* De lijst van Salonized is lang. We tonen eerst een deel, met een knop voor de rest. */
+  .reviews-houder {
+    position: relative;
+    min-height: 28rem;
+    max-height: 34rem;
+    overflow: hidden;
+  }
+  @media (min-width: 48rem) {
+    .reviews-houder {
+      max-height: 46rem;
+    }
+  }
+  .reviews-houder::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 6rem;
+    background: linear-gradient(to bottom, transparent, var(--color-ivoor));
+    pointer-events: none;
+  }
+  .reviews-houder.open {
+    max-height: none;
+  }
+  .reviews-houder.open::after {
+    display: none;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    var houder = document.getElementById('reviews-houder');
+    if (!houder) return;
+    var gestart = false;
+    var meer = document.getElementById('reviews-meer');
+    if (meer) {
+      meer.hidden = false;
+      meer.addEventListener('click', function () {
+        var open = houder.classList.toggle('open');
+        meer.setAttribute('aria-expanded', open ? 'true' : 'false');
+        meer.textContent = open ? 'Toon minder reviews' : 'Toon meer reviews';
+        if (!open) houder.scrollIntoView({ block: 'start' });
+      });
+    }
+    function laad() {
+      if (gestart) return;
+      gestart = true;
+      var s = document.createElement('script');
+      s.src = 'https://cdn.salonized.com/widget.js';
+      s.setAttribute('data-name', 'salonized');
+      s.setAttribute('data-microsite-url', 'https://roxbiab.salonized.com');
+      s.onload = function () {
+        // widget.js wacht op het load-event van de pagina. Is dat al voorbij, start dan zelf.
+        if (document.readyState === 'complete' && window.Salonized && window.Salonized.init) {
+          window.Salonized.init();
+        }
+      };
+      houder.insertBefore(s, houder.firstChild);
+    }
+    if ('IntersectionObserver' in window) {
+      var kijker = new IntersectionObserver(
+        function (items) {
+          if (items[0].isIntersecting) {
+            kijker.disconnect();
+            laad();
+          }
+        },
+        { rootMargin: '300px 0px' }
+      );
+      kijker.observe(houder);
+    } else {
+      window.addEventListener('load', laad);
+    }
+  })();
+</script>

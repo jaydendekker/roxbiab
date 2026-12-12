@@ -1,0 +1,111 @@
+---
+import Basis from '../layouts/Basis.astro';
+import Invullen from '../components/Invullen.astro';
+import Contactknoppen from '../components/Contactknoppen.astro';
+import { vraagGroepen } from '../data/vragen';
+import { AFSPRAAK } from '../lib/opmaak';
+
+// Voor Google: alleen de vragen die al een compleet antwoord hebben.
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: vraagGroepen
+    .flatMap((g) => g.vragen)
+    .filter((q) => q.antwoord.length > 0)
+    .map((q) => ({
+      '@type': 'Question',
+      name: q.vraag,
+      acceptedAnswer: { '@type': 'Answer', text: [...q.antwoord, ...(q.lijst ?? []), q.slot ?? ''].join(' ').trim() },
+    })),
+};
+---
+
+<Basis
+  titel="Veelgestelde vragen over BIAB en gellak | Roxbiab"
+  omschrijving="Wat is BIAB? Hoe lang blijft het zitten? En hoe werkt annuleren? Antwoorden op veelgestelde vragen aan nagelstudio Roxbiab in Haarlem."
+  kruimels={[{ naam: 'Veelgestelde vragen', pad: '/veelgestelde-vragen/' }]}
+  jsonLd={[faqJsonLd]}
+>
+  <section class="wrap pt-8 pb-10">
+    <div class="max-w-3xl">
+      <p class="bovenkop">Vragen en antwoorden</p>
+      <h1 class="mt-5">Veelgestelde vragen</h1>
+      <p class="intro mt-6">Korte antwoorden op vragen over BIAB, gellak, nazorg en je afspraak.</p>
+    </div>
+  </section>
+
+  <section class="wrap smal pb-20 lg:pb-28" style="margin-inline: auto">
+    {
+      vraagGroepen.map((groep) => ({ ...groep, vragen: groep.vragen.filter((q) => q.antwoord.length > 0 || q.invullen) })).map((groep) => (
+        <div class="mt-14 first:mt-4">
+          <h2>{groep.naam}</h2>
+          <div class="mt-6 border-t border-zand-diep">
+            {groep.vragen.map((q) => (
+              <details id={q.id} class="vraag border-b border-zand-diep">
+                <summary class="flex min-h-16 list-none items-center justify-between gap-6 py-4">
+                  <h3 class="font-tekst text-[1.125rem] leading-snug font-medium tracking-normal">{q.vraag}</h3>
+                  <span class="teken shrink-0 text-[1.75rem] leading-none text-cacao" aria-hidden="true" />
+                </summary>
+                <div class="tekst pr-8 pb-6">
+                  {q.antwoord.map((alinea) => (
+                    <p>{alinea}</p>
+                  ))}
+                  {q.lijst && (
+                    <ul>
+                      {q.lijst.map((punt) => (
+                        <li>{punt}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {q.slot && <p>{q.slot}</p>}
+                  {q.invullen && (
+                    <p>
+                      <Invullen wat={q.invullen} />
+                    </p>
+                  )}
+                </div>
+              </details>
+            ))}
+          </div>
+        </div>
+      ))
+    }
+  </section>
+
+  <section class="sectie bg-blush-licht">
+    <div class="wrap smal text-center">
+      <h2>Staat je vraag er niet bij?</h2>
+      <p class="intro mt-4">Stuur een bericht of bel. Je krijgt zo snel mogelijk antwoord.</p>
+      <div class="mt-8 flex justify-center">
+        <Contactknoppen />
+      </div>
+      <p class="mt-6 max-lg:hidden">
+        <a class="knop knop-donker" href={AFSPRAAK}>Afspraak maken</a>
+      </p>
+    </div>
+  </section>
+</Basis>
+
+<style>
+  .vraag .teken::before {
+    content: '+';
+  }
+  .vraag[open] .teken::before {
+    content: '\2212';
+  }
+  .vraag:target {
+    scroll-margin-top: 7rem;
+  }
+</style>
+
+<script is:inline>
+  // Komt iemand binnen via een link naar één vraag (bijvoorbeeld #annuleren)? Klap die vraag dan open.
+  (function () {
+    function open() {
+      var doel = location.hash && document.getElementById(location.hash.slice(1));
+      if (doel && doel.tagName === 'DETAILS') doel.open = true;
+    }
+    open();
+    window.addEventListener('hashchange', open);
+  })();
+</script>

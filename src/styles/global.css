@@ -1,0 +1,356 @@
+@import 'tailwindcss';
+
+/* ---------------------------------------------------------------
+   Lettertypen: lokaal gehost (src/assets/fonts), geen Google Fonts.
+   --------------------------------------------------------------- */
+/* Koppen: Fraunces */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/fonts/fraunces-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/fonts/inter-latin-wght-normal.woff2') format('woff2');
+}
+/* Reservelettertypen met dezelfde breedte, zodat de pagina niet verspringt
+   als het echte lettertype binnenkomt. */
+@font-face {
+  font-family: 'Kop reserve';
+  src: local('Georgia'), local('Times New Roman');
+  size-adjust: 102%;
+}
+@font-face {
+  font-family: 'Tekst reserve';
+  src: local('Arial'), local('Helvetica');
+  size-adjust: 107%;
+  ascent-override: 90%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
+/* ---------------------------------------------------------------
+   Kleuren en maten. Alle contrasten voldoen aan WCAG 2.2 AA.
+   --------------------------------------------------------------- */
+@theme {
+  /* Warme, licht roze neutralen. Een geliger zand oogt groen naast het roze. */
+  --color-ivoor: #fcf9f6;
+  --color-zand: #f6ece8;
+  --color-zand-diep: #ead8d1;
+  --color-blush: #f3dfd8; /* het roze van haar logo */
+  --color-blush-licht: #fcefed;
+  --color-blush-diep: #e6cdc4; /* lijntjes op een roze vlak */
+  --color-taupe: #6f6055; /* rustige tweede tekstkleur */
+  --color-cacao: #5b382c; /* donker accent: knoppen en links (uit het logo) */
+  --color-cacao-diep: #45291f;
+  --color-inkt: #35211a; /* gewone tekst */
+
+  --font-kop: 'Fraunces', 'Kop reserve', Georgia, 'Times New Roman', serif;
+  --font-tekst: 'Inter', 'Tekst reserve', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+
+  /* Geen tekst kleiner dan 18 px. */
+  --text-xs: 1.125rem;
+  --text-sm: 1.125rem;
+  --text-base: 1.125rem;
+  --text-base--line-height: 1.65;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.6;
+
+  --ease-rustig: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    background: var(--color-ivoor);
+    color: var(--color-inkt);
+    font-family: var(--font-tekst);
+    font-size: 1.125rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-kop);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    color: var(--color-inkt);
+  }
+  h1 {
+    font-size: clamp(2rem, 5.4vw, 3.75rem);
+  }
+  h2 {
+    font-size: clamp(1.625rem, 3.8vw, 2.625rem);
+  }
+  h3 {
+    font-size: clamp(1.3125rem, 2.4vw, 1.625rem);
+    line-height: 1.25;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  a {
+    color: inherit;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-cacao);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  ::selection {
+    background: var(--color-blush);
+    color: var(--color-inkt);
+  }
+  summary {
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 48rem) {
+    .wrap {
+      padding-inline: 2.5rem;
+    }
+  }
+  .smal {
+    max-width: 44rem;
+  }
+  .sectie {
+    padding-block: clamp(3.5rem, 10vw, 7.5rem);
+  }
+
+  /* Klein kopje boven een titel */
+  .bovenkop {
+    font-size: 1.125rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-taupe);
+    font-weight: 500;
+  }
+  .intro {
+    font-size: clamp(1.125rem, 2.6vw, 1.4rem);
+    line-height: 1.6;
+    color: var(--color-taupe);
+  }
+
+  /* Knoppen: minimaal 48 px hoog */
+  .knop {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3.25rem;
+    padding: 0.75rem 1.75rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--color-cacao);
+    font-weight: 500;
+    font-size: 1.125rem;
+    line-height: 1.2;
+    text-decoration: none;
+    text-align: center;
+    transition:
+      background-color 0.25s var(--ease-rustig),
+      color 0.25s var(--ease-rustig),
+      border-color 0.25s var(--ease-rustig);
+  }
+  .knop-donker {
+    background: var(--color-cacao);
+    color: var(--color-ivoor);
+  }
+  .knop-donker:hover {
+    background: var(--color-cacao-diep);
+    border-color: var(--color-cacao-diep);
+  }
+  .knop-licht {
+    background: transparent;
+    color: var(--color-cacao);
+  }
+  .knop-licht:hover {
+    background: var(--color-cacao);
+    color: var(--color-ivoor);
+  }
+
+  /* "Naar de inhoud": alleen zichtbaar als je er met de Tab-toets op komt */
+  .sprong {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 60;
+    transform: translateY(-200%);
+  }
+  .sprong:focus {
+    transform: none;
+  }
+
+  /* Tekstlink met een rustige onderstreping */
+  .link {
+    color: var(--color-cacao);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color 0.2s;
+  }
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+  /* Een link die los staat (niet midden in een zin) krijgt een tikvlak van 48 px hoog. */
+  .link-los {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+  }
+
+  /* Lopende tekst (o.a. de behandelpagina's uit Markdown) */
+  .tekst > * + * {
+    margin-top: 1.1em;
+  }
+  .tekst h2 {
+    margin-top: 2.2em;
+    font-size: clamp(1.5rem, 3.4vw, 2rem);
+  }
+  .tekst h3 {
+    margin-top: 1.8em;
+  }
+  .tekst h2 + *,
+  .tekst h3 + * {
+    margin-top: 0.6em;
+  }
+  .tekst ul,
+  .tekst ol {
+    padding-left: 1.3em;
+  }
+  .tekst ul {
+    list-style: disc;
+  }
+  .tekst ol {
+    list-style: decimal;
+  }
+  .tekst li + li {
+    margin-top: 0.4em;
+  }
+  .tekst li::marker {
+    color: var(--color-taupe);
+  }
+  .tekst a {
+    color: var(--color-cacao);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+  .tekst a:hover {
+    text-decoration-thickness: 2px;
+  }
+  .tekst strong {
+    font-weight: 600;
+  }
+
+  /* Ruimte voor de boekwidget van Salonized, zodat de pagina niet verspringt.
+     De widget is 700 px hoog; op een telefoon maakt Salonized hem zelf 500 px. */
+  .boekvak {
+    min-height: 700px;
+  }
+  @media (max-width: 550px) and (pointer: coarse) {
+    .boekvak {
+      min-height: 500px;
+    }
+  }
+
+  /* Opvallende markering voor gegevens die nog ontbreken */
+  .invullen {
+    display: inline-block;
+    padding: 0.1em 0.5em;
+    border: 2px dashed #a3341f;
+    border-radius: 0.35em;
+    background: #fff3c4;
+    color: #5c1a0c;
+    font-family: var(--font-tekst);
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    line-height: 1.4;
+  }
+
+  /* Neutraal vlak op de plek van een foto die nog komt */
+  .foto-leeg {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 1rem;
+    text-align: center;
+    color: var(--color-taupe);
+    background:
+      linear-gradient(135deg, transparent 49.6%, var(--color-zand-diep) 49.6%, var(--color-zand-diep) 50.4%, transparent 50.4%),
+      var(--color-zand);
+  }
+  .foto-leeg span {
+    background: var(--color-zand);
+    padding: 0.35rem 0.75rem;
+    border-radius: 0.35rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Subtiele beweging: onderdelen komen rustig in beeld tijdens scrollen.
+   Alleen CSS, en alleen als de bezoeker beweging niet heeft uitgezet.
+   --------------------------------------------------------------- */
+@keyframes verschijn {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .verschijn {
+      animation: verschijn linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+  .foto-zoom img {
+    transition: transform 0.9s var(--ease-rustig);
+  }
+  .foto-zoom:hover img {
+    transform: scale(1.03);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

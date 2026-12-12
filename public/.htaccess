@@ -1,0 +1,27 @@
+# Alleen nodig bij hosting op een Apache-server (zoals webhosting van TransIP).
+# Andere hosts (Cloudflare Pages, Netlify) slaan dit bestand over.
+
+# Eigen pagina voor "niet gevonden"
+ErrorDocument 404 /404.html
+
+# Altijd https
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# Bestanden in /_astro/ hebben een unieke naam en mogen een jaar bewaard worden
+<IfModule mod_headers.c>
+  <FilesMatch "\.(avif|webp|jpg|jpeg|png|svg|woff2|css|js)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.(html|xml|txt)$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+</IfModule>
+
+# Tekst kleiner versturen
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript application/json image/svg+xml application/xml
+</IfModule>

@@ -1,0 +1,138 @@
+---
+// Eén pagina per groep behandelingen (BIAB, Gellak, Manicure).
+// Prijzen komen uit src/data/salon.ts, de tekst uit src/content/behandelingen/<slug>.md
+import { getCollection, render } from 'astro:content';
+import Basis from '../../layouts/Basis.astro';
+import Foto from '../../components/Foto.astro';
+import Prijslijst from '../../components/Prijslijst.astro';
+import { salon, behandelingen } from '../../data/salon';
+import { AFSPRAAK } from '../../lib/opmaak';
+
+export async function getStaticPaths() {
+  const teksten = await getCollection('behandelingen');
+  return behandelingen.map((groep) => {
+    const tekst = teksten.find((t) => t.id === groep.slug);
+    if (!tekst) {
+      throw new Error(`De tekst ontbreekt: maak src/content/behandelingen/${groep.slug}.md`);
+    }
+    return { params: { slug: groep.slug }, props: { groep, tekst } };
+  });
+}
+
+const { groep, tekst } = Astro.props;
+const { Content } = await render(tekst);
+const andere = behandelingen.filter((g) => g.slug !== groep.slug);
+const v = salon.voorwaarden;
+---
+
+<Basis
+  titel={tekst.data.titel}
+  omschrijving={tekst.data.omschrijving}
+  kruimels={[
+    { naam: 'Behandelingen', pad: '/behandelingen/' },
+    { naam: groep.naam, pad: `/behandelingen/${groep.slug}/` },
+  ]}
+>
+  <section class="wrap grid items-center gap-10 pt-8 pb-16 lg:grid-cols-[1fr_0.8fr] lg:gap-20 lg:pb-24">
+    <div>
+      <p class="bovenkop">Behandeling</p>
+      <h1 class="mt-5">{tekst.data.kop}</h1>
+      <p class="intro mt-6 max-w-xl">{tekst.data.inleiding}</p>
+      <div class="mt-6 flex flex-col gap-3 sm:flex-row lg:mt-9">
+        <a class="knop knop-donker max-lg:hidden" href={AFSPRAAK}>Afspraak maken</a>
+        <a class="knop knop-licht" href="#prijzen">Bekijk de prijzen</a>
+      </div>
+    </div>
+    <Foto
+      bestand={groep.foto}
+      alt={groep.fotoAlt}
+      reserve={groep.fotoReserve}
+      reserveAlt={groep.fotoReserveAlt}
+      verhouding="4 / 5"
+      sizes="(min-width: 64rem) 30rem, 100vw"
+      direct
+      class="rounded-t-[14rem] rounded-b-sm"
+    />
+  </section>
+
+  <section id="prijzen" class="sectie bg-zand" aria-labelledby="kop-prijzen">
+    <div class="wrap smal">
+      <p class="bovenkop max-md:hidden">Prijzen</p>
+      <h2 id="kop-prijzen" class="md:mt-4">Prijzen en duur van {groep.naam}</h2>
+      <div class="mt-10">
+        <Prijslijst items={groep.items} metUitleg />
+      </div>
+      <p class="mt-8 text-taupe">
+        Annuleren of verzetten kan kosteloos tot {v.kosteloosAnnulerenTotUur} uur voor je afspraak.
+        <a class="link" href="/veelgestelde-vragen/#annuleren">Lees meer over annuleren</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="sectie">
+    <div class="wrap smal tekst">
+      <Content />
+
+      {/* Houdbaarheid en nazorg komen uit src/data/salon.ts, zodat ze maar op één plek staan. */}
+      {
+        groep.houdbaarheid && (
+          <>
+            <h2 id="houdbaarheid">Hoe lang blijft {groep.naam} zitten?</h2>
+            {groep.houdbaarheid.map((alinea) => (
+              <p>{alinea}</p>
+            ))}
+          </>
+        )
+      }
+      {
+        groep.nazorg && (
+          <>
+            <h2 id="nazorg">Nazorg na {groep.naam}</h2>
+            <p>{groep.nazorg.inleiding}</p>
+            <ul>
+              {groep.nazorg.tips.map((tip) => (
+                <li>{tip}</li>
+              ))}
+            </ul>
+            <p>{groep.nazorg.afsluiting}</p>
+          </>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="sectie bg-blush-licht max-lg:hidden">
+    <div class="wrap smal text-center">
+      <h2>Klaar om te boeken?</h2>
+      <p class="intro mt-4">Kies online je behandeling en een tijd die je past.</p>
+      <p class="mt-8">
+        <a class="knop knop-donker" href={AFSPRAAK}>Afspraak maken</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="sectie" aria-labelledby="kop-andere">
+    <div class="wrap">
+      <h2 id="kop-andere">Andere behandelingen</h2>
+      <ul class="mt-10 grid gap-5 md:grid-cols-2">
+        {
+          andere.map((g) => (
+            <li class="rounded-sm bg-zand p-7 lg:p-9">
+              <h3>
+                <a class="underline decoration-transparent underline-offset-4 transition-colors hover:decoration-current" href={`/behandelingen/${g.slug}/`}>
+                  {g.naam}
+                </a>
+              </h3>
+              <p class="mt-3 text-taupe">{g.kort}</p>
+              <p class="mt-4">
+                <a class="link inline-flex min-h-11 items-center" href={`/behandelingen/${g.slug}/`}>
+                  Meer over {g.naam}
+                </a>
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Basis>

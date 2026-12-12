@@ -1,0 +1,93 @@
+---
+// De kop van de site: logo, menu (maximaal 5 items) en de knop "Afspraak maken".
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import { salon } from '../data/salon';
+import { AFSPRAAK } from '../lib/opmaak';
+
+const menu = [
+  { naam: 'Behandelingen', pad: '/behandelingen/' },
+  { naam: 'Galerij', pad: '/galerij/' },
+  { naam: 'Reviews', pad: '/reviews/' },
+  { naam: 'Over', pad: '/over/' },
+  { naam: 'Contact', pad: '/contact/' },
+];
+const hier = Astro.url.pathname;
+const actief = (pad: string) => hier.startsWith(pad);
+---
+
+<header class="top-0 z-40 border-b border-zand-diep/70 bg-ivoor/95 lg:sticky lg:backdrop-blur">
+  <div class="wrap flex min-h-16 items-center justify-between gap-6 lg:min-h-[4.75rem]">
+    <a href="/" class="flex shrink-0 items-center py-2" aria-label={`${salon.naam}, naar de homepage`}>
+      <Image src={logo} alt={`${salon.naam} ${salon.ondertitel}`} width={168} height={120} loading="eager" class="h-9 w-auto lg:h-11" />
+    </a>
+
+    <!-- Menu op desktop -->
+    <nav aria-label="Hoofdmenu" class="hidden lg:block">
+      <ul class="flex items-center gap-7 xl:gap-9">
+        {
+          menu.map((item) => (
+            <li>
+              <a
+                href={item.pad}
+                aria-current={actief(item.pad) ? 'page' : undefined}
+                class="inline-flex min-h-12 items-center border-b border-transparent decoration-1 underline-offset-8 transition-colors hover:text-cacao hover:underline aria-[current=page]:underline"
+              >
+                {item.naam}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href={AFSPRAAK} class="knop knop-donker" aria-current={actief(AFSPRAAK) ? 'page' : undefined}>Afspraak maken</a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Menu op mobiel: werkt zonder JavaScript -->
+    <details class="mobielmenu lg:hidden">
+      <summary class="-mr-2 inline-flex min-h-12 list-none items-center px-2 font-medium tracking-wide">
+        <span class="open-tekst">Menu</span>
+        <span class="dicht-tekst">Sluiten</span>
+      </summary>
+      <nav aria-label="Hoofdmenu" class="absolute inset-x-0 top-full z-40 border-b border-zand-diep bg-ivoor shadow-[0_24px_40px_-24px_rgba(53,33,26,0.25)]">
+        <ul class="wrap py-3">
+          {
+            menu.map((item) => (
+              <li class="border-b border-zand-diep">
+                <a
+                  href={item.pad}
+                  aria-current={actief(item.pad) ? 'page' : undefined}
+                  class="font-kop flex min-h-14 items-center text-[1.5rem] underline decoration-transparent decoration-1 underline-offset-8 aria-[current=page]:decoration-current"
+                >
+                  {item.naam}
+                </a>
+              </li>
+            ))
+          }
+          <li class="py-4">
+            <a href={AFSPRAAK} class="knop knop-donker w-full">Afspraak maken</a>
+          </li>
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<style>
+  header {
+    position: relative;
+  }
+  @media (min-width: 64rem) {
+    header {
+      position: sticky;
+    }
+  }
+  .mobielmenu .dicht-tekst,
+  .mobielmenu[open] .open-tekst {
+    display: none;
+  }
+  .mobielmenu[open] .dicht-tekst {
+    display: inline;
+  }
+</style>

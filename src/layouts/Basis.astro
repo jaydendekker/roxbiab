@@ -1,0 +1,143 @@
+---
+// De basis van elke pagina: <head> met alle SEO-tags, de kop, de voet en
+// de vaste knop "Afspraak maken" op mobiel.
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import Kop from '../components/Kop.astro';
+import Voet from '../components/Voet.astro';
+import { salon } from '../data/salon';
+import { AFSPRAAK } from '../lib/opmaak';
+import { vindFoto } from '../lib/fotos';
+import { salonJsonLd, kruimelJsonLd, jsonLdFotos, type Kruimel } from '../lib/seo';
+import kopFont from '../assets/fonts/fraunces-latin-wght-normal.woff2?url';
+import tekstFont from '../assets/fonts/inter-latin-wght-normal.woff2?url';
+
+interface Props {
+  /** Maximaal 60 tekens. */
+  titel: string;
+  /** Maximaal 155 tekens. */
+  omschrijving: string;
+  /** Het pad naar deze pagina, vanaf Home. Leeg op de homepage. */
+  kruimels?: Kruimel[];
+  /** Extra JSON-LD voor deze pagina. */
+  jsonLd?: object[];
+  /** true = de vaste knop onderaan niet tonen (op de boekpagina zelf). */
+  zonderVasteKnop?: boolean;
+  /** true = niet laten opnemen door zoekmachines. */
+  nietIndexeren?: boolean;
+}
+
+const {
+  titel,
+  omschrijving,
+  kruimels = [],
+  jsonLd = [],
+  zonderVasteKnop = false,
+  nietIndexeren = false,
+} = Astro.props;
+
+// Testversie (npm run build:test): geen enkele pagina mag in Google komen.
+const testversie = process.env.TESTSITE === '1';
+
+const site = Astro.site!;
+const canonical = new URL(Astro.url.pathname, site).href;
+const ogAfbeelding = new URL('/og.jpg', site).href;
+
+// Foto's voor Google: de eerste galerijfoto's als JPEG van 1200 px breed.
+const fotoUrls: string[] = [];
+for (const bestand of jsonLdFotos) {
+  const foto = vindFoto(bestand);
+  if (foto) {
+    const beeld = await getImage({ src: foto, width: Math.min(1200, foto.width), format: 'jpg' });
+    fotoUrls.push(new URL(beeld.src, site).href);
+  }
+}
+
+const alleJsonLd = [
+  salonJsonLd(site, fotoUrls),
+  ...(kruimels.length ? [kruimelJsonLd(site, kruimels)] : []),
+  ...jsonLd,
+];
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titel}</title>
+    <meta name="description" content={omschrijving} />
+    <link rel="canonical" href={canonical} />
+    {(nietIndexeren || testversie) && <meta name="robots" content="noindex, nofollow" />}
+
+    <link rel="preload" href={kopFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={tekstFont} as="font" type="font/woff2" crossorigin />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#fcf9f6" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="nl_NL" />
+    <meta property="og:site_name" content={salon.naam} />
+    <meta property="og:title" content={titel} />
+    <meta property="og:description" content={omschrijving} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogAfbeelding} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`Logo van ${salon.naam}, ${salon.ondertitel} in Haarlem`} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {alleJsonLd.map((data) => <script is:inline type="application/ld+json" set:html={JSON.stringify(data)} />)}
+  </head>
+
+  <body class:list={[!zonderVasteKnop && 'pb-20 lg:pb-0']}>
+    <a href="#inhoud" class="knop knop-donker sprong">Naar de inhoud</a>
+
+    <Kop />
+
+    <main id="inhoud">
+      {
+        kruimels.length > 0 && (
+          <nav aria-label="Kruimelpad" class="wrap pt-6">
+            <ol class="flex flex-wrap items-center gap-x-2 text-taupe">
+              <li>
+                <a class="inline-flex min-h-11 items-center underline-offset-4 hover:underline" href="/">
+                  Home
+                </a>
+              </li>
+              {kruimels.map((k, i) => (
+                <li class="flex items-center gap-x-2">
+                  <span aria-hidden="true">/</span>
+                  {i === kruimels.length - 1 ? (
+                    <span aria-current="page" class="text-inkt">
+                      {k.naam}
+                    </span>
+                  ) : (
+                    <a class="inline-flex min-h-11 items-center underline-offset-4 hover:underline" href={k.pad}>
+                      {k.naam}
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+      <slot />
+    </main>
+
+    <Voet />
+
+    {
+      !zonderVasteKnop && (
+        <div class="fixed inset-x-0 bottom-0 z-30 border-t border-zand-diep bg-ivoor/95 px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
+          <a href={AFSPRAAK} class="knop knop-donker min-h-12 w-full py-2">
+            Afspraak maken
+          </a>
+        </div>
+      )
+    }
+  </body>
+</html>

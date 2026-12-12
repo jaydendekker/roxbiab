@@ -1,0 +1,97 @@
+---
+import Basis from '../layouts/Basis.astro';
+import Foto from '../components/Foto.astro';
+import { salon, galerij, galerijGroepen } from '../data/salon';
+import { AFSPRAAK } from '../lib/opmaak';
+
+// Het filter werkt zonder JavaScript: de gekozen knop verbergt met CSS de andere groepen.
+const filterCss = galerijGroepen
+  .map(
+    (g) =>
+      `.galerij:has(#toon-${g.id}:checked) li[data-groep]:not([data-groep="${g.id}"]){display:none}`,
+  )
+  .join('');
+---
+
+<Basis
+  titel="Galerij: BIAB nagels en nailart uit Haarlem | Roxbiab"
+  omschrijving="Bekijk eigen werk van nagelstudio Roxbiab in Haarlem: BIAB nagels, french en nailart. Laat je inspireren en boek direct online."
+  kruimels={[{ naam: 'Galerij', pad: '/galerij/' }]}
+>
+  <section class="wrap pt-8 pb-10">
+    <div class="max-w-3xl">
+      <p class="bovenkop">Galerij</p>
+      <h1 class="mt-5">Eigen werk uit de studio</h1>
+      <p class="intro mt-6">
+        Alle nagels op deze pagina zijn gezet bij {salon.naam} in Haarlem. Zie je iets moois? Stuur de foto gerust
+        mee voor je afspraak.
+      </p>
+    </div>
+  </section>
+
+  <section class="galerij wrap pb-20 lg:pb-28" aria-label="Foto's">
+    <fieldset class="filter">
+      <legend class="bovenkop mb-4">Toon</legend>
+      <div class="flex flex-wrap gap-3">
+        <span>
+          <input class="sr-only" type="radio" name="toon" id="toon-alles" checked />
+          <label class="knop knop-licht" for="toon-alles">Alles</label>
+        </span>
+        {
+          galerijGroepen.map((g) => (
+            <span>
+              <input class="sr-only" type="radio" name="toon" id={`toon-${g.id}`} />
+              <label class="knop knop-licht" for={`toon-${g.id}`}>
+                {g.naam}
+              </label>
+            </span>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <ul class="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
+      {
+        galerij.map((f, i) => (
+          <li data-groep={f.groep} class="foto-zoom">
+            <Foto
+              bestand={f.bestand}
+              alt={f.alt}
+              verhouding="4 / 5"
+              sizes="(min-width: 76rem) 24rem, (min-width: 48rem) 33vw, 50vw"
+              direct={i < 2}
+              class="rounded-sm"
+            />
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="mt-12 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <a class="knop knop-donker max-lg:hidden" href={AFSPRAAK}>Afspraak maken</a>
+      {
+        salon.instagram && (
+          <a class="knop knop-licht" href={salon.instagram} rel="noopener">
+            Meer werk op Instagram
+          </a>
+        )
+      }
+    </div>
+  </section>
+
+  <style is:inline set:html={filterCss}></style>
+</Basis>
+
+<style>
+  .filter label {
+    cursor: pointer;
+  }
+  .filter input:checked + label {
+    background: var(--color-cacao);
+    color: var(--color-ivoor);
+  }
+  .filter input:focus-visible + label {
+    outline: 3px solid var(--color-cacao);
+    outline-offset: 3px;
+  }
+</style>

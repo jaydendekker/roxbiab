@@ -1,0 +1,72 @@
+---
+// De algemene voorwaarden, in de eigen woorden van de studio.
+// De getallen (24 uur, 50%, 100%, 15 minuten, 1 week) komen uit src/data/salon.ts.
+import Basis from '../layouts/Basis.astro';
+import { salon } from '../data/salon';
+
+const v = salon.voorwaarden;
+---
+
+<Basis
+  titel="Algemene voorwaarden | Roxbiab"
+  omschrijving="De algemene voorwaarden van Roxbiab in Haarlem: annuleren, niet komen opdagen, te laat komen, hygiëne en gezondheid en garantie op BIAB."
+  kruimels={[{ naam: 'Algemene voorwaarden', pad: '/voorwaarden/' }]}
+>
+  <section class="wrap smal pt-8 pb-20 lg:pb-28" style="margin-inline: auto">
+    <h1 class="mt-5">Algemene voorwaarden</h1>
+
+    <div class="tekst mt-10">
+      <h2>Afspraak annuleren</h2>
+      <p>
+        Een afspraak kan kosteloos worden geannuleerd tot {v.kosteloosAnnulerenTotUur} uur voor de afspraak. Bij een
+        te late annulering kan {v.teLaatAnnulerenProcent}% van de gereserveerde behandeling in rekening worden
+        gebracht.
+      </p>
+
+      <h2>No-show</h2>
+      <p>
+        Een no-show betekent dat je niet op je afspraak verschijnt en vooraf geen bericht hebt gegeven. Bij een
+        no-show wordt {v.nietGekomenProcent}% van het bedrag van de gereserveerde behandeling in rekening gebracht.
+      </p>
+
+      <h2>Te laat</h2>
+      <p>
+        Kom je te laat? Laat dit dan weten. Wanneer je ongeveer {v.teLaatMinuten} minuten te laat bent, kan dit
+        invloed hebben op de behandeling en de beschikbare behandeltijd. We kijken samen wat nog mogelijk is. Als de
+        tijd er niet is, kan ik de afspraak annuleren of verplaatsen.
+      </p>
+
+      <h2>Hygiëne en gezondheid</h2>
+      <p>
+        Bij ontstekingen, infecties of beschadigde nagels kan de behandeling worden aangepast of geweigerd. Geef
+        allergieën en gevoeligheden vooraf aan.
+      </p>
+
+      <h2>Garantie</h2>
+      <p>
+        Op BIAB geldt {v.garantieBiabWeken} week garantie op lifting of loslating van het product door
+        productgerelateerde oorzaken. Stuur me altijd direct een berichtje, zodat ik met je mee kan kijken en het
+        indien nodig kan herstellen.
+      </p>
+      <p>
+        Wanneer je pas bij de volgende afspraak aangeeft dat er iets mis is gegaan, kan ik helaas niet meer
+        beoordelen wanneer of waardoor het is ontstaan. Ik kan hier dan geen herstel of vergoeding meer aan koppelen.
+      </p>
+
+      <h2>Wijziging vanuit de salon</h2>
+      <p>
+        Als er onverwachte situaties ontstaan, zoals ziekte of overmacht vanuit de salon, kan het voorkomen dat ik de
+        afspraak moet verplaatsen. In dat geval laat ik dit zo snel mogelijk weten en kunnen we de afspraak kosteloos
+        verplaatsen naar een nieuw moment.
+      </p>
+
+      <h2>Waarom deze voorwaarden?</h2>
+      <p>
+        Als kleine ondernemer is iedere afspraak speciaal voor jou gereserveerd. Wanneer een afspraak op korte termijn
+        wordt afgezegd of wanneer iemand niet komt opdagen, is het vaak niet mogelijk om deze plek nog op te vullen.
+        Daarom hanteer ik deze voorwaarden.
+      </p>
+      <p>Ik hoop op je begrip. Zo respecteren we elkaars tijd.</p>
+    </div>
+  </section>
+</Basis>
