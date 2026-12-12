@@ -7,8 +7,8 @@
 //           data-microsite-url="https://roxbiab.salonized.com"></script>
 //   <div class="salonized-reviews"></div>
 //
-// Het script wordt pas geladen als de bezoeker in de buurt van deze sectie
-// komt. Alle data-attributen blijven gelijk. Omdat widget.js normaal start
+// Op de homepage wordt het script pas geladen als de bezoeker in de buurt van
+// deze sectie komt; op de pagina Reviews meteen. Alle data-attributen blijven gelijk. Omdat widget.js normaal start
 // bij het laden van de pagina, starten we het daarna zelf met Salonized.init().
 import { salon } from '../data/salon';
 
@@ -19,7 +19,7 @@ interface Props {
 const { volledig = false } = Astro.props;
 ---
 
-<div id="reviews-houder" class:list={['reviews-houder mx-auto max-w-[700px]', volledig && 'open']}>
+<div id="reviews-houder" class:list={['reviews-houder mx-auto max-w-[700px]', volledig && 'open']} data-direct={volledig ? '' : undefined}>
   <div class="salonized-reviews"></div>
 </div>
 <p class="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
@@ -102,19 +102,44 @@ const { volledig = false } = Astro.props;
       };
       houder.insertBefore(s, houder.firstChild);
     }
+    // Op de eigen Reviews-pagina zijn de reviews het doel van de pagina: meteen laden.
+    if (houder.hasAttribute('data-direct')) {
+      laad();
+      return;
+    }
+
+    // Elders: pas laden als de bezoeker in de buurt van de reviews komt.
+    // Twee manieren naast elkaar, zodat het ook werkt als één van de twee hapert.
+    function dichtbij() {
+      var vak = houder.getBoundingClientRect();
+      return vak.top < window.innerHeight + 300 && vak.bottom > -300;
+    }
+    function kijk() {
+      if (!gestart && dichtbij()) {
+        stop();
+        laad();
+      }
+    }
+    var kijker = null;
+    function stop() {
+      window.removeEventListener('scroll', kijk);
+      window.removeEventListener('resize', kijk);
+      if (kijker) kijker.disconnect();
+    }
     if ('IntersectionObserver' in window) {
-      var kijker = new IntersectionObserver(
+      kijker = new IntersectionObserver(
         function (items) {
           if (items[0].isIntersecting) {
-            kijker.disconnect();
+            stop();
             laad();
           }
         },
         { rootMargin: '300px 0px' }
       );
       kijker.observe(houder);
-    } else {
-      window.addEventListener('load', laad);
     }
+    window.addEventListener('scroll', kijk, { passive: true });
+    window.addEventListener('resize', kijk, { passive: true });
+    kijk();
   })();
 </script>
