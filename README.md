@@ -2,7 +2,7 @@
 
 Website for **Roxbiab**, a nail studio in Haarlem (the Netherlands) specialised in BIAB and gel polish.
 
-**Preview:** https://roxbiab-test.netlify.app (moving to `www.roxbiab.nl`)
+**Live:** https://www.roxbiab.nl
 
 ![Homepage of the Roxbiab website](docs/screenshot.jpg)
 
