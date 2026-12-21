@@ -1,0 +1,3 @@
+# Netlify: het oude testadres verwijst door naar het echte domein.
+https://roxbiab-test.netlify.app/* https://www.roxbiab.nl/:splat 301!
+http://roxbiab-test.netlify.app/*  https://www.roxbiab.nl/:splat 301!
